@@ -1,384 +1,1149 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>墨境 InkVerse — 雙女主與原創小說閱讀站</title>
+  <title>墨境 InkVerse｜沉浸式繁體中文小說閱讀平台</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Noto Serif TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #0B0D14;
-      --panel: #131722;
-      --panel-2: #1A2030;
-      --text: #F3F4F6;
-      --muted: #9CA3AF;
-      --accent: #F59E0B;
-      --accent-2: #FBBF24;
-      --border: rgba(255,255,255,0.1);
-      --reader-bg: #0B0D14;
-      --reader-text: #E5E7EB;
-    }
-    [data-theme="paper"] { --reader-bg: #F4ECD8; --reader-text: #2B241B; }
-    [data-theme="day"] { --reader-bg: #FFFFFF; --reader-text: #1F2937; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-    }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-      padding: 14px 20px;
-      background: rgba(11,13,20,0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .brand { font-weight: 700; font-size: 1.15rem; color: var(--accent); letter-spacing: 0.04em; }
-    .nav-group, .auth-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, input, textarea, select {
-      font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 8px 12px;
-    }
-    button { cursor: pointer; }
-    button.primary { background: var(--accent); color: #111827; border: none; font-weight: 700; }
-    button.active { outline: 2px solid var(--accent); }
-    main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; align-items: center; }
-    .toolbar input { flex: 1; min-width: 220px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .tag { display: inline-block; font-size: 0.78rem; color: var(--accent-2); background: rgba(245,158,11,0.12); padding: 2px 8px; border-radius: 999px; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
-    .reader {
-      margin-top: 28px;
-      background: var(--reader-bg);
-      color: var(--reader-text);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-    }
-    .reader-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .chapter-body { font-family: "Noto Serif TC", serif; font-size: 1.08rem; line-height: 1.95; white-space: pre-line; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 480px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .row { display: flex; gap: 8px; justify-content: flex-end; }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">墨境 InkVerse</div>
-    <div class="nav-group">
-      <button id="tab-all" class="active" onclick="setTab('all')">全部書庫</button>
-      <button id="tab-gl" onclick="setTab('雙女主')">雙女主專區</button>
-      <button id="tab-shelf" onclick="setTab('shelf')">我的書架</button>
-      <button onclick="openImportModal()">發布 / 匯入</button>
-    </div>
-    <div class="auth-group" id="authArea"></div>
-  </header>
-
-  <main>
-    <div class="toolbar">
-      <input id="searchInput" type="search" placeholder="搜尋書名、作者或標籤..." oninput="render()" />
-      <span class="muted" id="sessionHint"></span>
-    </div>
-    <div class="grid" id="bookGrid"></div>
-
-    <section class="reader" id="readerSection" style="display:none;">
-      <div class="reader-bar">
-        <div>
-          <strong id="readerTitle"></strong>
-          <span class="muted" id="readerProgressText"></span>
-        </div>
-        <div class="nav-group">
-          <select id="chapterSelect" onchange="selectChapter(Number(this.value))"></select>
-          <button onclick="setTheme('dark')">夜間</button>
-          <button onclick="setTheme('paper')">護眼</button>
-          <button onclick="setTheme('day')">日間</button>
-          <button onclick="changeFont(-0.08)">A-</button>
-          <button onclick="changeFont(0.08)">A+</button>
-          <button onclick="closeReader()">關閉</button>
-        </div>
-      </div>
-      <div class="chapter-body" id="chapterBody"></div>
-    </section>
-  </main>
-
-  <!-- 帳號彈窗 -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal">
-      <h3 id="authModalTitle" style="margin:0;">登入帳號</h3>
-      <input id="authUser" type="text" placeholder="帳號名稱（例：reader01）" />
-      <input id="authPass" type="password" placeholder="密碼（僅存於本機瀏覽器）" />
-      <div class="muted" id="authMsg"></div>
-      <div class="row">
-        <button onclick="closeAuthModal()">取消</button>
-        <button onclick="submitAuth(false)">登入</button>
-        <button class="primary" onclick="submitAuth(true)">建立新帳號</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 匯入章節彈窗 -->
-  <div class="modal-backdrop" id="importModal">
-    <div class="modal">
-      <h3 style="margin:0;">發布 / 匯入章節（存於目前帳號）</h3>
-      <input id="impTitle" type="text" placeholder="小說標題" />
-      <input id="impAuthor" type="text" placeholder="作者名稱" />
-      <input id="impTag" type="text" placeholder="標籤（例：雙女主、現代都市）" value="雙女主" />
-      <textarea id="impContent" rows="7" placeholder="貼上章節內容..."></textarea>
-      <div class="row">
-        <button onclick="closeImportModal()">取消</button>
-        <button class="primary" onclick="saveImportedStory()">儲存到書庫</button>
-      </div>
-    </div>
-  </div>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
 
   <script>
-    const BASE_STORIES = [
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+          },
+          colors: {
+            ink: '#0B0D14',
+            panel: '#131722',
+            elevated: '#1B2130',
+            amberGold: '#F59E0B',
+            amberLight: '#FBBF24',
+          },
+          boxShadow: {
+            'amber-glow': '0 0 22px rgba(245, 158, 11, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0B0D14;
+      color: #F3F4F6;
+      font-family: "Noto Sans TC", sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0B0D14; }
+    ::-webkit-scrollbar-thumb { background: #2B3347; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .book-shadow {
+      box-shadow: -5px 10px 22px rgba(0, 0, 0, 0.55), inset 3px 0 8px rgba(255, 255, 255, 0.08);
+    }
+
+    /* 閱讀器主題 */
+    .reader-theme-dark {
+      background-color: #0B0D14;
+      color: #D1D5DB;
+    }
+    .reader-theme-dark .reader-bar {
+      background-color: rgba(19, 23, 34, 0.95);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #F3F4F6;
+    }
+    .reader-theme-sepia {
+      background-color: #F4ECD8;
+      color: #3A3226;
+    }
+    .reader-theme-sepia .reader-bar {
+      background-color: rgba(235, 224, 198, 0.96);
+      border-color: rgba(58, 50, 38, 0.14);
+      color: #2B241A;
+    }
+    .reader-theme-light {
+      background-color: #FFFFFF;
+      color: #1F2937;
+    }
+    .reader-theme-light .reader-bar {
+      background-color: rgba(255, 255, 255, 0.96);
+      border-color: rgba(0, 0, 0, 0.08);
+      color: #111827;
+    }
+
+    .novel-prose p {
+      margin-bottom: 1.3em;
+      text-align: justify;
+      text-indent: 2em;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-ink text-gray-100 selection:bg-amberGold selection:text-ink">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-ink/90 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- 品牌與桌機頁籤 -->
+      <div class="flex items-center gap-5 lg:gap-7 shrink-0">
+        <button onclick="switchTab('all')" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amberLight to-amberGold flex items-center justify-center shadow-amber-glow group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+              <path d="M8 7h6"></path>
+              <path d="M8 11h4"></path>
+            </svg>
+          </div>
+          <div class="text-left leading-tight">
+            <span class="block text-base font-black text-white font-serif tracking-wide">墨境</span>
+            <span class="block text-[10px] font-bold tracking-[0.2em] text-amberGold uppercase">InkVerse</span>
+          </div>
+        </button>
+
+        <nav class="hidden lg:flex items-center gap-1">
+          <button data-tab="all" onclick="switchTab('all')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition">全部書庫</button>
+          <button data-tab="gl" onclick="switchTab('gl')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition">雙女主專區</button>
+          <button data-tab="shelf" onclick="switchTab('shelf')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+            我的書架
+            <span id="shelfCountBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-amberGold/20 text-amberLight font-extrabold">0</span>
+          </button>
+          <button data-tab="history" onclick="switchTab('history')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition">閱讀紀錄</button>
+        </nav>
+      </div>
+
+      <!-- 搜尋欄、發布與帳號區 -->
+      <div class="flex-1 flex items-center justify-end gap-2 sm:gap-2.5 min-w-0">
+        <div class="relative flex-1 max-w-[160px] sm:max-w-[230px]">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="搜尋書名、作者..."
+            oninput="render()"
+            class="w-full bg-panel border border-white/10 focus:border-amberGold rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-gray-400 outline-none transition"
+          />
+        </div>
+
+        <button onclick="openImportModal()" class="shrink-0 px-3 py-2 rounded-xl bg-amberGold/15 hover:bg-amberGold text-amberLight hover:text-ink border border-amberGold/30 text-xs sm:text-sm font-bold flex items-center gap-1 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="hidden sm:inline">發布 / 匯入</span>
+        </button>
+
+        <div id="authArea" class="shrink-0 flex items-center gap-2"></div>
+      </div>
+    </div>
+
+    <!-- 手機／平板頁籤列 -->
+    <nav class="lg:hidden flex items-center justify-around border-t border-white/5 px-2 py-1.5 bg-ink/95">
+      <button data-tab="all" onclick="switchTab('all')" class="nav-btn-m flex-1 py-1.5 rounded-lg text-xs font-bold transition">全部書庫</button>
+      <button data-tab="gl" onclick="switchTab('gl')" class="nav-btn-m flex-1 py-1.5 rounded-lg text-xs font-bold transition">雙女主專區</button>
+      <button data-tab="shelf" onclick="switchTab('shelf')" class="nav-btn-m flex-1 py-1.5 rounded-lg text-xs font-bold transition">我的書架</button>
+      <button data-tab="history" onclick="switchTab('history')" class="nav-btn-m flex-1 py-1.5 rounded-lg text-xs font-bold transition">閱讀紀錄</button>
+    </nav>
+  </header>
+
+  <!-- 主內容 -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-16 space-y-6">
+    <!-- 當前帳號狀態提示列 -->
+    <div class="rounded-2xl bg-panel border border-white/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amberGold"></span>
+        <span id="accountStatusText" class="text-gray-200 font-medium">目前身分：訪客模式</span>
+      </div>
+      <span class="text-gray-400 text-xs">每個帳號的收藏、閱讀進度與匯入章節皆獨立儲存於此瀏覽器</span>
+    </div>
+
+    <!-- 區塊標題 -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div>
+        <h1 id="pageHeading" class="text-2xl sm:text-3xl font-black text-white font-serif tracking-wide">全部書庫</h1>
+        <p id="pageSubheading" class="text-xs sm:text-sm text-gray-400 mt-1">精選 3 部原創雙女主（GL）故事與 4 部治癒／科幻／日常短篇，點擊即可沉浸閱讀</p>
+      </div>
+      <span id="bookCountText" class="text-xs text-amberLight font-bold"></span>
+    </div>
+
+    <!-- 書籍網格 -->
+    <div id="bookGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+    <!-- 空狀態 -->
+    <div id="emptyState" class="hidden py-16 text-center rounded-3xl bg-panel border border-dashed border-white/10">
+      <div class="text-4xl mb-3">📖</div>
+      <h3 id="emptyTitle" class="text-base sm:text-lg font-bold text-white mb-1">目前沒有符合的作品</h3>
+      <p id="emptyDesc" class="text-xs sm:text-sm text-gray-400 mb-4">可以試著切換其他頁籤，或點擊右上角「發布 / 匯入」新增作品</p>
+      <button onclick="switchTab('all')" class="px-5 py-2.5 rounded-xl bg-amberGold hover:bg-amberLight text-ink text-sm font-bold transition">回到全部書庫</button>
+    </div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-white/5 bg-panel/50 py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+      <span class="font-bold text-white font-serif">墨境 InkVerse</span>
+      <span>支援本機多帳號獨立收藏、閱讀紀錄與 GitHub Pages 直接部署</span>
+    </div>
+  </footer>
+
+  <!-- 帳號登入 / 註冊彈窗 -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-panel border border-white/10 shadow-2xl p-6 sm:p-7 animate-fade-up">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="text-[11px] font-extrabold tracking-widest text-amberGold uppercase">ACCOUNT</span>
+          <h2 class="text-xl font-black text-white font-serif mt-0.5">登入 / 註冊帳號</h2>
+        </div>
+        <button onclick="closeAuthModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-gray-400 mb-4 leading-relaxed">
+        每個帳號擁有獨立的書架收藏、閱讀進度與自訂匯入小說。密碼經 SHA-256 雜湊後僅儲存於本機瀏覽器。
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-300 mb-1">帳號名稱</label>
+          <input id="authUsername" type="text" placeholder="例如：reader01" class="w-full bg-ink border border-white/15 focus:border-amberGold rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-300 mb-1">密碼</label>
+          <input id="authPassword" type="password" placeholder="請輸入密碼" class="w-full bg-ink border border-white/15 focus:border-amberGold rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div id="authError" class="hidden text-xs font-bold text-amberLight bg-amberGold/10 border border-amberGold/30 rounded-xl px-3 py-2"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 mt-6">
+        <button onclick="closeAuthModal()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold transition">取消</button>
+        <button onclick="handleAuth(false)" class="px-5 py-2.5 rounded-xl bg-elevated hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-bold transition">登入</button>
+        <button onclick="handleAuth(true)" class="px-5 py-2.5 rounded-xl bg-amberGold hover:bg-amberLight text-ink text-xs sm:text-sm font-extrabold shadow-amber-glow transition">建立新帳號</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 發布 / 匯入彈窗 -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-panel border border-white/10 shadow-2xl p-6 sm:p-7 animate-fade-up">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="text-[11px] font-extrabold tracking-widest text-amberGold uppercase">LOCAL IMPORT</span>
+          <h2 class="text-xl font-black text-white font-serif mt-0.5">發布 / 匯入小說章節</h2>
+        </div>
+        <button onclick="closeImportModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleImportSubmit(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-300 mb-1">書名 *</label>
+            <input id="impTitle" type="text" required placeholder="例如：雨停後的書店" class="w-full bg-ink border border-white/15 focus:border-amberGold rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-300 mb-1">作者</label>
+            <input id="impAuthor" type="text" placeholder="預設為目前帳號" class="w-full bg-ink border border-white/15 focus:border-amberGold rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-300 mb-1">分類標籤</label>
+            <input id="impTag" type="text" value="雙女主・現代都市" class="w-full bg-ink border border-white/15 focus:border-amberGold rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-300 mb-1">章節標題 *</label>
+            <input id="impChapterTitle" type="text" required value="第一章" class="w-full bg-ink border border-white/15 focus:border-amberGold rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-300 mb-1">作品簡介</label>
+          <input id="impSynopsis" type="text" placeholder="一句話介紹這部作品..." class="w-full bg-ink border border-white/15 focus:border-amberGold rounded-xl px-3 py-2 text-sm text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-300 mb-1">章節內文（換行會自動分段）*</label>
+          <textarea id="impContent" required rows="6" placeholder="在這裡貼上你的小說內容..." class="w-full bg-ink border border-white/15 focus:border-amberGold rounded-xl px-3.5 py-2.5 text-sm text-white font-serif leading-relaxed outline-none resize-y"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeImportModal()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold transition">取消</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amberGold hover:bg-amberLight text-ink text-sm font-extrabold shadow-amber-glow transition">儲存並開始閱讀</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 沉浸式閱讀器 -->
+  <div id="readerModal" class="hidden fixed inset-0 z-50 flex flex-col reader-theme-dark transition-colors duration-200">
+    <!-- 頂部工具列 -->
+    <header class="reader-bar shrink-0 border-b px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button onclick="closeReader()" class="px-2.5 py-1.5 rounded-xl bg-black/10 hover:bg-amberGold hover:text-ink text-xs font-bold transition shrink-0">← 返回</button>
+        <div class="min-w-0">
+          <h3 id="readerBookTitle" class="text-xs sm:text-sm font-black truncate font-serif">書名</h3>
+          <p id="readerMeta" class="text-[11px] opacity-70 truncate">章節</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- 主題切換 -->
+        <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-black/10 border border-current/10">
+          <button onclick="setReaderTheme('dark')" title="夜間深色" class="w-5 h-5 rounded-full bg-[#0B0D14] border-2 border-gray-500"></button>
+          <button onclick="setReaderTheme('sepia')" title="護眼紙色" class="w-5 h-5 rounded-full bg-[#F4ECD8] border-2 border-amber-700/50"></button>
+          <button onclick="setReaderTheme('light')" title="日間純白" class="w-5 h-5 rounded-full bg-white border-2 border-gray-300"></button>
+        </div>
+
+        <button onclick="toggleToc()" class="px-2.5 py-1.5 rounded-xl bg-black/10 hover:bg-amberGold hover:text-ink text-xs font-bold transition">目錄</button>
+      </div>
+    </header>
+
+    <!-- 進度條 -->
+    <div class="h-0.5 w-full bg-black/10 shrink-0">
+      <div id="progressBar" class="h-full bg-amberGold transition-all duration-150" style="width: 0%;"></div>
+    </div>
+
+    <!-- 內文區域 -->
+    <div id="readerViewport" class="flex-1 overflow-y-auto px-5 sm:px-8 py-8 sm:py-12">
+      <article class="max-w-2xl mx-auto">
+        <div class="text-center mb-8 pb-5 border-b border-current/15">
+          <p id="readerChapLabel" class="text-xs font-bold tracking-widest opacity-60 uppercase mb-1">CHAPTER</p>
+          <h1 id="readerChapTitle" class="text-2xl sm:text-3xl font-black font-serif">章節標題</h1>
+        </div>
+
+        <div id="readerProse" class="novel-prose font-serif"></div>
+
+        <!-- 章末上下章 -->
+        <div class="mt-14 pt-6 border-t border-current/15 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <button id="prevChapBtn" onclick="stepChapter(-1)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-current/20 hover:bg-amberGold hover:text-ink hover:border-amberGold text-sm font-bold transition disabled:opacity-35 disabled:cursor-not-allowed">← 上一章</button>
+          <span id="chapCounter" class="text-xs opacity-65 font-bold"></span>
+          <button id="nextChapBtn" onclick="stepChapter(1)" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amberGold hover:bg-amberLight text-ink text-sm font-extrabold transition disabled:opacity-35 disabled:cursor-not-allowed">下一章 →</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- 底部排版控制列 -->
+    <footer class="reader-bar shrink-0 border-t px-3 sm:px-6 py-2.5">
+      <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-1.5">
+          <span class="opacity-65 font-bold">字級</span>
+          <button onclick="changeFontSize(-2)" class="px-2.5 py-1 rounded-lg bg-black/10 hover:bg-amberGold hover:text-ink font-bold transition">A-</button>
+          <span id="fontSizeText" class="w-10 text-center font-bold tabular-nums">19px</span>
+          <button onclick="changeFontSize(2)" class="px-2.5 py-1 rounded-lg bg-black/10 hover:bg-amberGold hover:text-ink font-bold transition">A+</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="opacity-65 font-bold">行距</span>
+          <button data-lh="1.75" onclick="setLineHeight(1.75)" class="lh-btn px-2.5 py-1 rounded-lg font-bold transition">緊</button>
+          <button data-lh="2.0" onclick="setLineHeight(2.0)" class="lh-btn px-2.5 py-1 rounded-lg font-bold transition">適中</button>
+          <button data-lh="2.35" onclick="setLineHeight(2.35)" class="lh-btn px-2.5 py-1 rounded-lg font-bold transition">寬鬆</button>
+        </div>
+        <span id="scrollPct" class="hidden sm:inline opacity-70 font-bold tabular-nums">0%</span>
+      </div>
+    </footer>
+
+    <!-- 目錄抽屜 -->
+    <div id="tocDrawer" class="hidden fixed inset-0 z-40 flex justify-end bg-black/50" onclick="if(event.target.id==='tocDrawer') toggleToc()">
+      <div class="w-72 sm:w-80 h-full bg-panel text-gray-100 border-l border-white/10 shadow-2xl p-5 flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h4 class="font-bold font-serif text-white">章節目錄</h4>
+          <button onclick="toggleToc()" class="text-gray-400 hover:text-white p-1">✕</button>
+        </div>
+        <div id="tocList" class="flex-1 overflow-y-auto py-3 space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toastWrap" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /* =========================================
+       7 部完整內建原創故事（含 3 部雙女主 GL）
+    ========================================== */
+    const BUILTIN_STORIES = [
       {
-        id: "gl-flowers",
-        title: "週三晚上的匿名花束",
-        author: "墨境原創",
-        tag: "雙女主・現代都市",
+        id: 'gl-flowers',
+        title: '週三晚上的匿名花束',
+        author: '林書予 × 沈知夏',
+        tag: '雙女主・現代都市・微甜',
+        isGL: true,
+        theme: { c1: '#F59E0B', c2: '#3B2314', c3: '#FDE68A', bg: '#140D08', art: 'flower' },
+        synopsis: '連續四個週三，建築設計師林書予都在寄物櫃收到沒署名的洋桔梗，直到她提前下班守株待兔，撞見了樓下花店的女孩。',
         chapters: [
-          { title: "第一章：寄物櫃裡的洋桔梗", body: "林書予連續四個週三，都在公司一樓的寄物櫃裡找到一束洋桔梗。\n花束裡沒有署名，只夾著一張淺灰色的卡片，上面用極細的黑色鋼筆寫著一句簡短的字：第一週是「別忘了吃晚餐」；第二週是「今晚會下雨，記得帶傘」；第三週是「那張圖面你已經改了六版，可以休息了」。\n\n第四個週三，她刻意提前半小時下班，躲在轉角的咖啡廳落地窗後守株待兔。七點十分，走進大廳的卻不是西裝筆挺的男人，而是一個穿著亞麻圍裙、髮尾微捲的女生。她熟練地打開寄物櫃放進花束，正準備轉身時，撞上了書予的目光。\n\n「沈小姐？」書予愣住了，「你是樓下花店的老闆？」\n沈知夏把手指背到身後，耳根微微發紅，卻還是故作鎮定地笑了一下：「被抓包了。你每次來買咖啡，眼睛都紅得像兔子，我只是……順便把店裡賣剩的花送你而已。」\n「賣剩的花，還會剛好附帶我上週隨口提過的洋甘菊嗎？」書予走近一步，輕輕拉住她的圍裙繫帶，「下次別放寄物櫃了，直接約我吃晚餐吧。」" }
+          {
+            title: '第一章　寄物櫃裡的洋桔梗',
+            content: `林書予連續四個週三，都在公司一樓的寄物櫃裡找到一束洋桔梗。
+
+花束裡沒有署名，只夾著一張淺灰色的卡片，上面用極細的黑色鋼筆寫著一句簡短的字。第一週是：「別忘了吃晚餐。」第二週是：「今晚會下雨，記得帶傘。」第三週是：「那張圖面你已經改了六版，可以休息了。」
+
+書予原本以為是哪位暗戀自己的同事，直到第四個週三，她刻意提前半小時下班，躲在轉角的咖啡廳落地窗後守株待兔。七點十分，走進大廳的卻不是西裝筆挺的男人，而是一個穿著亞麻圍裙、髮尾微捲的女生。
+
+她熟練地打開寄物櫃放進花束，正準備轉身時，剛好撞上了書予的目光。
+
+空氣安靜了三秒。
+
+「沈小姐？」書予愣住了，「你是樓下花店的老闆？」
+
+沈知夏有些慌張地把手指背到身後，耳根微微發紅，卻還是故作鎮定地笑了一下：「被抓包了。你每次來買咖啡，眼睛都紅得像兔子，我只是……順便把店裡賣剩的花送你而已。」
+
+書予低頭看了看手裡那束包紮得極其精緻、連緞帶顏色都剛好配她大衣的洋桔梗，忍不住彎起嘴角：「賣剩的花，還會剛好附帶我上週隨口提過的洋甘菊嗎？」
+
+沈知夏沒辦法再裝下去，只好小聲嘟囔：「那你到底喜不喜歡？」
+
+「喜歡，」書予走近一步，輕輕拉住她的圍裙繫帶，「但下次別放寄物櫃了，直接約我吃晚餐吧。」`
+          },
+          {
+            title: '第二章　打烊後的花香與熱湯',
+            content: `那個週三的晚餐，最後變成在沈知夏的花店後廚煮的一鍋番茄蔬菜湯。
+
+玻璃門掛上「休息中」的木牌後，街上的車聲一下子變得很遠。店裡還留著淡淡的尤加利葉與洋甘菊香氣，暖黃色的吊燈落在原木長桌上，像一層柔和的濾鏡。
+
+「不好意思，讓你吃這麼簡單的東西。」沈知夏端著兩碗熱湯坐到對面，把其中一碗往書予面前推了推。
+
+「不會，比加班時的便利商店御飯糰好太多了。」書予接過湯匙喝了一口，整個人都暖了起來，「不過，我其實很好奇，你怎麼知道我的寄物櫃密碼？」
+
+沈知夏差點被湯嗆到，連忙放下湯匙，眼神飄向一旁的花架：「……你上個月把便條紙掉在櫃檯旁邊，我撿起來原本想還你，結果你人已經走遠了。」
+
+書予看著她微微發燙的臉頰，忍不住笑出聲。這還是她這半年來，第一次笑得這麼放鬆。
+
+「所以，」書予輕聲問，「下個週三，還會有花嗎？」
+
+沈知夏抬起眼睛，這次沒有閃躲，嘴角輕輕揚起：「如果你願意每週都來吃晚餐的話，店裡的花隨時都可以留給你。」`
+          }
         ]
       },
       {
-        id: "gl-library",
-        title: "圖書館的第七排",
-        author: "墨境原創",
-        tag: "雙女主・校園青春",
+        id: 'gl-library',
+        title: '圖書館的第七排',
+        author: '許安晴 × 周語桐',
+        tag: '雙女主・校園青春・暗戀',
+        isGL: true,
+        theme: { c1: '#38BDF8', c2: '#0E2439', c3: '#FDE68A', bg: '#07121E', art: 'window' },
+        synopsis: '所有人都說學生會長周語桐冷淡難親近，只有轉學生許安晴知道，她每次算不出微積分時，都會偷偷咬筆尾。',
         chapters: [
-          { title: "第一章：無糖拿鐵與負號", body: "所有人都說周語桐很難親近，永遠坐在圖書館靠窗的第七排，戴著降噪耳機，眼神冷得像冬天的玻璃窗。但許安晴知道，周語桐在聽音樂的時候，左腳尖會不自覺跟著節拍輕輕點地。\n\n高三那年秋天，安晴鼓起勇氣，在她桌上放了一杯溫熱的無糖拿鐵和一張紙條：「你這題少算了一個負號。」\n周語桐摘下一邊耳機，抬起頭，第一次正眼看著這個轉學生。她沒有說謝謝，只是把咖啡拉近自己，在紙條背面寫下三個字：「明天見。」\n\n模擬考前一晚，圖書館裡只剩她們兩個人。安晴撐著下巴看她寫題目的側臉，小聲問：「周語桐，你以後想考哪裡？」\n筆尖停在紙面上。周語桐沉默了兩秒，側過頭看著安晴的眼睛，聲音輕得幾乎聽不見：「看你填哪裡。」" }
+          {
+            title: '第一章　無糖拿鐵與負號',
+            content: `所有人都說周語桐很難親近，永遠坐在圖書館靠窗的第七排，戴著降噪耳機，眼神冷得像冬天的玻璃窗。
+
+但許安晴知道，周語桐在聽音樂的時候，左腳尖會不自覺跟著節拍輕輕點地；而且只要遇到解不開的微積分題目，就會把筆尾咬出一排淺淺的齒痕。
+
+高三那年秋天，安晴鼓起勇氣，在她桌上放了一杯溫熱的無糖拿鐵和一張紙條：「你這題少算了一個負號。」
+
+周語桐摘下一邊耳機，抬起頭，第一次正眼看著這個剛轉來不到一個月的女生。她沒有說謝謝，也沒有趕她走，只是把咖啡拉近自己，在紙條背面寫下三個字：「明天見。」
+
+從那天起，第七排的對面多了一張永遠留給安晴的椅子。
+
+模擬考前一晚，圖書館裡只剩她們兩個人。窗外下著細雨，燈光把兩人的影子拉得很長。安晴撐著下巴看周語桐認真寫題目的側臉，突然小聲問：「周語桐，你以後想考哪裡？」
+
+筆尖停在紙面上。周語桐沉默了兩秒，側過頭看著安晴的眼睛，聲音輕得幾乎聽不見：「看你填哪裡。」
+
+安晴的心跳漏了一拍，臉頰瞬間發燙，卻在心裡偷偷決定，回家就要把自己的志願表重新再看一遍。`
+          },
+          {
+            title: '第二章　同一個志願欄',
+            content: `放榜那天剛好下了一場午後陣雨，操場邊的鳳凰花落了滿地。
+
+許安晴捏著手機站在走廊盡頭，手心微微冒汗。明明查完榜單的結果早就讓她鬆了口氣，可她真正想確認的，是另一個人的名字。
+
+身後傳來熟悉的輕快腳步聲。周語桐抱著一疊剛印好的社團資料走過來，停在她身邊，遞給她一杯冰鎮的無糖綠茶。
+
+「第一志願？」周語桐問，語氣一如既往地平靜，但耳尖卻悄悄泛著一點粉紅。
+
+「嗯，上了。」安晴笑著接過飲料，轉頭看著她，「你呢？」
+
+周語桐把視線移向操場那頭的雲層，嘴角難得露出一抹清晰的笑意：「我早就說過，看你填哪裡。」
+
+風從走廊穿過，吹起兩人的制服衣角。安晴悄悄伸出小指，輕輕勾住周語桐的指尖，對方沒有抽開，反而反手把她的手整個握緊。
+
+「那大學的圖書館，」安晴小聲說，「也要幫我留位子喔。」
+
+「一直都會留著。」`
+          }
         ]
       },
       {
-        id: "gl-radio",
-        title: "失眠者的午夜廣播",
-        author: "墨境原創",
-        tag: "雙女主・微奇幻",
+        id: 'gl-radio',
+        title: '失眠者的午夜廣播',
+        author: '陳若昀 × 紀星遙',
+        tag: '雙女主・微奇幻・雙向救贖',
+        isGL: true,
+        theme: { c1: '#A78BFA', c2: '#1F1436', c3: '#F59E0B', bg: '#0E091A', art: 'wave' },
+        synopsis: '只在凌晨兩點零七分出現的神秘電台，讓長期失眠的作家陳若昀，在舊書店線索的指引下遇見了主持人紀星遙。',
         chapters: [
-          { title: "第一章：凌晨兩點零七分", body: "陳若昀只在凌晨兩點零七分，能收到一個沒有頻率的電台訊號。主持人叫做「遙」，聲音清澈偏冷，只朗讀別人丟棄的舊日記，偶爾會在結尾說：「如果今天還是睡不著，就來找我吧。」\n\n直到有一天，若昀在舊書店翻到一本褪色的筆記本，裡面的文字竟是「遙」昨晚念過的內容，最後一頁夾著咖啡店閣樓的名片。\n\n深夜敲開門，裡面沒有錄音室，只有一整面牆的舊唱片，以及一個靠在窗邊、眼下有著淡淡黑眼圈的女孩。「你居然真的找到這裡了。」紀星遙放下麥克風，朝她伸出手：「其實，我也一直在等你來敲門。從今天起，換你說故事給我聽，好不好？」" }
+          {
+            title: '第一章　凌晨兩點零七分',
+            content: `陳若昀只在凌晨兩點零七分，能收到一個沒有頻率的電台訊號。
+
+主持人叫做「遙」，聲音清澈偏冷，像冬夜裡被風吹過的風鈴。她從不播流行歌，只朗讀一些別人丟棄的舊日記，偶爾會在結尾對聽眾說：「如果今天還是睡不著，就來找我吧。」
+
+若昀以為那只是自己失眠太久產生的幻覺，直到有一天，她在舊書店翻到一本褪色的筆記本，裡面的每一段文字，居然就是「遙」昨晚在節目裡念過的內容。而在最後一頁，夾著一張寫著地址的咖啡店名片。
+
+當天深夜，若昀敲開了那間打烊後卻還亮著燈的閣樓。
+
+推開門，裡面沒有錄音室，只有一整面牆的舊唱片，以及一個靠在窗邊、眼下有著淡淡黑眼圈的女孩。女孩轉過身，手裡拿著那支老式麥克風，露出略帶驚訝的笑容：「你居然真的找到這裡了。」
+
+「我以為你不存在，」若昀握緊手裡的筆記本，輕聲說，「我每天都在等你的聲音。」
+
+紀星遙放下麥克風，朝她伸出手，指尖溫熱得不像話：「其實，我也一直在等你來敲門。從今天起，換你說故事給我聽，好不好？」`
+          },
+          {
+            title: '第二章　不再需要失眠的夜晚',
+            content: `閣樓的窗戶正對著城市安靜的屋頂，遠處的路燈連成一條柔和的金線。
+
+從那天晚上開始，陳若昀不再一個人盯著天花板數羊。每到凌晨一點半，她就會抱著筆記本爬上那道狹窄的木頭樓梯，替紀星遙帶一杯熱可可。
+
+「今天念這篇吧。」若昀把剛寫好的稿子遞過去。
+
+紀星遙戴上耳機，目光卻落在紙面最後一行——那不是什麼虛構的故事，而是一句簡短的話：『遇見你以後，夜晚好像沒有那麼長了。』
+
+她愣了一下，抬起頭時，眼底閃著比窗外星光更亮的光芒。「這句不能播出去。」
+
+「為什麼？」
+
+「因為這是我想私下留給自己的。」紀星遙關掉錄音鍵，輕輕靠在若昀的肩膀上。
+
+神奇的是，那一晚，兩個人都沒有開麥克風，卻在彼此均勻的呼吸聲裡，第一次睡得安穩而香甜。`
+          }
         ]
       },
       {
-        id: "time-shop",
-        title: "時光修補店",
-        author: "墨境原創",
-        tag: "治癒・奇幻",
+        id: 'time-repair-shop',
+        title: '時光修補店',
+        author: '沈知秋',
+        tag: '治癒・奇幻',
+        isGL: false,
+        theme: { c1: '#F59E0B', c2: '#231A0A', c3: '#FDE68A', bg: '#0E0A05', art: 'clock' },
+        synopsis: '只在午夜十二點後出現的石板巷老店，店主不修壞掉的機械，只修補那些被遺憾卡住的時間。',
         chapters: [
-          { title: "第一章：停擺的懷錶", body: "巷尾的修補店不修家電，只修走丟的時間。第一位客人帶來一塊停在十一點零四分的懷錶，說那天她沒能趕上最後一班火車。" },
-          { title: "第二章：未寄出的信", body: "櫃檯抽屜裡躺著一封郵票已褪色的信，修補師替它補上印章，也替寄信人補上勇氣。" }
+          {
+            title: '第一章　停在七點十分的懷錶',
+            content: `雨停之後的巷子總有一股潮濕的木頭味。陳默抱著牛皮紙袋站在第七根路燈下，確認手錶剛過凌晨零點五分，原本應該是一堵紅磚牆的地方，悄悄敞開了一扇深胡桃木的門。
+
+「修錶嗎？」櫃檯後面的老人沒有抬頭，只用黃銅放大鏡盯著桌上的一顆小齒輪。
+
+陳默把父親留下的銀色懷錶輕輕放上絨布墊。「從我出國那天起，它就一直停在七點十分。鐘錶行都說裡面沒有零件壞掉。」
+
+老人終於抬起眼，目光溫和而安靜。「那你帶來的不是壞掉的錶，是一段還沒走完的時間。」`
+          },
+          {
+            title: '第二章　背面的顯影字跡',
+            content: `老人取出一只透明玻璃瓶，接住陳默一段快樂卻已放下的回憶，將金色的微光捻成細絲，緩緩送進懷錶深處。
+
+「滴答。」寂靜的店裡響起第一聲清脆的走時。
+
+懷錶的底蓋緩緩浮現出一行極淡的筆跡：『別急著長大，爸永遠在車站等你。』
+
+推開門時，天快亮了。掌心裡的懷錶，正穩穩地走過七點十一分。`
+          }
         ]
       },
       {
-        id: "orbit-signal",
-        title: "低軌道信號",
-        author: "墨境原創",
-        tag: "科幻・懸疑",
+        id: 'leo-signal',
+        title: '低軌道信號',
+        author: '林曜',
+        tag: '科幻・懸疑',
+        isGL: false,
+        theme: { c1: '#38BDF8', c2: '#0B1A2E', c3: '#F59E0B', bg: '#060D17', art: 'orbit' },
+        synopsis: '近地軌道通訊站在例行掃描時，攔截到來自五年前失聯遠航船《曙光號》的重複摩斯密碼。',
         chapters: [
-          { title: "第一章：雜訊裡的座標", body: "氣象站收到了來自十年前退役衛星的重複脈衝，頻率裡藏著一組熟悉的家鄉經緯度。" }
+          {
+            title: '第一章　來自五年前的敲擊聲',
+            content: `在海拔四百公里的真空裡，沒有聲音，只有顯示器上不停跳動的綠光。
+
+值夜班的通訊官周行正準備交班，低頻監聽通道突然響起規律的脈衝：短、短、短。長、長、長。短、短、短。SOS。
+
+發報機的識別碼，赫然印著五年前就在木星任務中失聯的《曙光號》。`
+          },
+          {
+            title: '第二章　不要打開氣閘門',
+            content: `十七分鐘後，第二段脈衝再度切入。這次譯出的文字讓整個通訊室安靜下來：『DO NOT ANSWER』。
+
+就在他猶豫是否關閉接收器時，最後一段訊號急促湧入：『我們已經在回來的路上了。別打開氣閘門。』
+
+窗外漆黑的近地軌道上，一個不屬於任何航行清單的光點，正緩慢地脫離陰影。`
+          }
         ]
       },
       {
-        id: "rain-cvs",
-        title: "雨夜便利商店",
-        author: "墨境原創",
-        tag: "日常・溫馨",
+        id: 'rainy-cvs',
+        title: '雨夜便利商店',
+        author: '許墨白',
+        tag: '日常・溫馨',
+        isGL: false,
+        theme: { c1: '#10B981', c2: '#082019', c3: '#FBBF24', bg: '#05110E', art: 'rain' },
+        synopsis: '每個下雨的週三凌晨三點，總會有一個拿著透明傘的男人走進街角超商，買兩杯熱可可卻只帶走一杯。',
         chapters: [
-          { title: "第一章：關東煮的熱氣", body: "凌晨三點的便利商店總會遇見迷路的人，店員替每位客人留下一杯熱茶與兩分鐘的安靜。" }
+          {
+            title: '第一章　第三週的熱可可',
+            content: `大夜班店員阿翔發現，那個男人總在週三雨夜的凌晨三點準時出現，點兩杯熱可可，把其中一杯放在靠窗高腳桌上，自己拿另一杯推門離去。
+
+「不用幫另一杯加提袋嗎？」阿翔忍不住問。
+
+男人帽簷下的眼神疲憊卻溫柔：「不用了，他在那裡等很久了。」`
+          },
+          {
+            title: '第二章　發票背面的字',
+            content: `第四週的週三沒有下雨，男人站在馬路對面望了幾秒便轉身離開。
+
+天亮前阿翔擦拭靠窗的桌子，在杯墊下發現一張折整齊的發票，背面寫著：『謝謝你每個星期三都替我留著位子。我已經原諒自己了，明天要去看海。』`
+          }
         ]
       },
       {
-        id: "cat-sea",
-        title: "貓與海風的雜貨鋪",
-        author: "墨境原創",
-        tag: "海島・治癒",
+        id: 'cat-sea-shop',
+        title: '貓與海風的雜貨鋪',
+        author: '温小麥',
+        tag: '海島・治癒',
+        isGL: false,
+        theme: { c1: '#F472B6', c2: '#23121E', c3: '#FDE68A', bg: '#130910', art: 'sea' },
+        synopsis: '辭去高壓工作的林夏回到靠海小鎮接手老雜貨鋪，陪著她的是總會自己去碼頭散步的三花貓阿浪。',
         chapters: [
-          { title: "第一章：橘貓店長", body: "漁港邊的雜貨鋪賣鹽漬檸檬與明信片，橘貓每天準時在門檻上等渡輪靠岸。" }
+          {
+            title: '第一章　會認路的三花貓',
+            content: `小鎮公車一天只停四班，海風先一步吹亂了林夏的頭髮。
+
+「海風雜貨鋪」門檻上，一隻胖嘟嘟的三花貓正端坐著，理直氣壯地叫了一聲，像是在說：「妳終於來了。」`
+          },
+          {
+            title: '第二章　第一張手繪地圖',
+            content: `開店第一個早晨，阿浪溜出門半小時後叼回一張小紙條。打開一看，是鄰居阿伯手繪的小鎮早市地圖，旁邊寫著：『豆腐店十點前會賣完喔！歡迎回來。』`
+          }
         ]
       }
     ];
 
-    const USERS_KEY = "inkverse_users_v1";
-    const SESSION_KEY = "inkverse_session_v1";
+    /* =========================================
+       帳號系統與獨立 localStorage 儲存
+    ========================================== */
+    const LS_USERS = 'inkverse_users_v2';
+    const LS_SESSION = 'inkverse_session_v2';
+    const LS_PREFS = 'inkverse_reader_prefs_v2';
 
-    let currentTab = "all";
-    let activeStoryId = null;
-    let activeChapterIdx = 0;
-    let fontSizeRem = 1.08;
+    let state = {
+      activeTab: 'all', // all | gl | shelf | history
+      currentStoryId: null,
+      currentChapterIdx: 0,
+      prefs: JSON.parse(localStorage.getItem(LS_PREFS) || '{"theme":"dark","fontSize":19,"lineHeight":2.0}')
+    };
 
-    function loadUsers() {
-      return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(LS_USERS) || '{}'); } catch { return {}; }
     }
-    function saveUsers(u) {
-      localStorage.setItem(USERS_KEY, JSON.stringify(u));
+    function saveUsers(users) {
+      localStorage.setItem(LS_USERS, JSON.stringify(users));
     }
     function getCurrentUser() {
-      return localStorage.getItem(SESSION_KEY) || "guest";
+      return localStorage.getItem(LS_SESSION) || 'guest';
     }
-    function userDataKey(user) {
+    function getUserDataKey(user = getCurrentUser()) {
       return `inkverse_data_${user}`;
     }
     function getUserData(user = getCurrentUser()) {
       const def = { bookmarks: [], history: {}, customStories: [] };
-      return Object.assign(def, JSON.parse(localStorage.getItem(userDataKey(user)) || "{}"));
+      try {
+        return Object.assign(def, JSON.parse(localStorage.getItem(getUserDataKey(user)) || '{}'));
+      } catch {
+        return def;
+      }
     }
-    function setUserData(data, user = getCurrentUser()) {
-      localStorage.setItem(userDataKey(user), JSON.stringify(data));
+    function saveUserData(data, user = getCurrentUser()) {
+      localStorage.setItem(getUserDataKey(user), JSON.stringify(data));
     }
-    async function hashPass(pass) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pass));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    function savePrefs() {
+      localStorage.setItem(LS_PREFS, JSON.stringify(state.prefs));
     }
 
+    async function sha256(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // 簡易備援雜湊（若於非 HTTPS 環境）
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function getAllStories() {
+      const data = getUserData();
+      return [...(data.customStories || []), ...BUILTIN_STORIES];
+    }
+
+    function showToast(msg, icon = '✨') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl bg-elevated border border-amberGold/30 text-white text-xs sm:text-sm font-bold shadow-2xl animate-fade-up';
+      el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    /* =========================================
+       帳號 Modal 操作
+    ========================================== */
     function openAuthModal() {
-      document.getElementById("authMsg").textContent = "";
-      document.getElementById("authModal").classList.add("open");
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('authModal').classList.remove('hidden');
     }
     function closeAuthModal() {
-      document.getElementById("authModal").classList.remove("open");
+      document.getElementById('authModal').classList.add('hidden');
     }
-    async function submitAuth(isRegister) {
-      const user = document.getElementById("authUser").value.trim();
-      const pass = document.getElementById("authPass").value;
-      const msg = document.getElementById("authMsg");
-      if (!user || !pass) { msg.textContent = "請輸入帳號與密碼。"; return; }
-      const users = loadUsers();
-      const digest = await hashPass(pass);
-      if (isRegister) {
-        if (users[user]) { msg.textContent = "此帳號已存在，請直接登入。"; return; }
-        users[user] = digest;
-        saveUsers(users);
-        setUserData({ bookmarks: [], history: {}, customStories: [] }, user);
-        localStorage.setItem(SESSION_KEY, user);
-      } else {
-        if (!users[user] || users[user] !== digest) { msg.textContent = "帳號或密碼錯誤。"; return; }
-        localStorage.setItem(SESSION_KEY, user);
+
+    async function handleAuth(isRegister) {
+      const username = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const errBox = document.getElementById('authError');
+
+      if (!username || !password) {
+        errBox.textContent = '請輸入帳號名稱與密碼。';
+        errBox.classList.remove('hidden');
+        return;
       }
-      activeStoryId = null;
-      document.getElementById("readerSection").style.display = "none";
+      if (username === 'guest') {
+        errBox.textContent = '「guest」為系統保留的訪客名稱，請換一個帳號。';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const users = getUsers();
+      const digest = await sha256(password);
+
+      if (isRegister) {
+        if (users[username]) {
+          errBox.textContent = '這個帳號已經存在，請直接點「登入」。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        users[username] = digest;
+        saveUsers(users);
+        saveUserData({ bookmarks: [], history: {}, customStories: [] }, username);
+        localStorage.setItem(LS_SESSION, username);
+        showToast(`已建立帳號「${username}」並登入`, '🎉');
+      } else {
+        if (!users[username] || users[username] !== digest) {
+          errBox.textContent = '帳號或密碼錯誤，請再確認一次。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        localStorage.setItem(LS_SESSION, username);
+        showToast(`歡迎回來，${username}`, '👋');
+      }
+
+      document.getElementById('authUsername').value = '';
+      document.getElementById('authPassword').value = '';
       closeAuthModal();
+      closeReader();
       render();
     }
+
     function logout() {
-      localStorage.setItem(SESSION_KEY, "guest");
-      activeStoryId = null;
-      document.getElementById("readerSection").style.display = "none";
+      localStorage.setItem(LS_SESSION, 'guest');
+      closeReader();
+      showToast('已登出，切換回訪客模式', '🔒');
       render();
     }
 
-    function allStories() {
-      return [...BASE_STORIES, ...getUserData().customStories];
+    /* =========================================
+       原創 SVG 書封產生器
+    ========================================== */
+    function buildCoverSVG(story) {
+      const t = story.theme || { c1: '#F59E0B', c2: '#231A0A', c3: '#FDE68A', bg: '#0E0A05', art: 'clock' };
+      const uid = `${story.id}-${Math.floor(Math.random() * 9999)}`;
+      let motif = '';
+      if (t.art === 'flower') {
+        motif = `
+          <circle cx="150" cy="215" r="72" fill="${t.c1}" opacity="0.14"/>
+          <circle cx="150" cy="215" r="42" fill="none" stroke="${t.c3}" stroke-width="1.3" opacity="0.45"/>
+          <path d="M150 280 Q150 215 150 175" stroke="${t.c3}" stroke-width="1.5" opacity="0.5"/>
+          <circle cx="138" cy="182" r="11" fill="${t.c3}" opacity="0.28"/>
+          <circle cx="164" cy="186" r="10" fill="${t.c1}" opacity="0.32"/>
+        `;
+      } else if (t.art === 'window') {
+        motif = `
+          <rect x="75" y="135" width="150" height="145" fill="none" stroke="${t.c1}" stroke-width="1.5" opacity="0.38"/>
+          <line x1="150" y1="135" x2="150" y2="280" stroke="${t.c1}" stroke-width="1.2" opacity="0.35"/>
+          <line x1="75" y1="205" x2="225" y2="205" stroke="${t.c3}" stroke-width="1.2" opacity="0.35"/>
+        `;
+      } else if (t.art === 'wave') {
+        motif = `
+          <circle cx="150" cy="200" r="65" fill="none" stroke="${t.c1}" stroke-width="1.2" opacity="0.35"/>
+          <circle cx="150" cy="200" r="95" fill="none" stroke="${t.c3}" stroke-width="1" stroke-dasharray="4 6" opacity="0.3"/>
+          <circle cx="150" cy="200" r="14" fill="${t.c3}" opacity="0.28"/>
+        `;
+      } else if (t.art === 'orbit') {
+        motif = `
+          <ellipse cx="150" cy="220" rx="105" ry="34" fill="none" stroke="${t.c1}" stroke-width="1.5" transform="rotate(-18 150 220)" opacity="0.45"/>
+          <circle cx="212" cy="182" r="7" fill="${t.c3}" opacity="0.7"/>
+        `;
+      } else if (t.art === 'rain') {
+        motif = `
+          <g stroke="${t.c1}" stroke-width="1.2" opacity="0.28">
+            <line x1="65" y1="50" x2="40" y2="170"/><line x1="140" y1="30" x2="115" y2="180"/><line x1="230" y1="45" x2="200" y2="195"/>
+          </g>
+        `;
+      } else if (t.art === 'sea') {
+        motif = `
+          <circle cx="150" cy="145" r="46" fill="${t.c3}" opacity="0.16"/>
+          <path d="M0 265 Q75 235 150 265 T300 265" fill="none" stroke="${t.c1}" stroke-width="2" opacity="0.4"/>
+        `;
+      } else {
+        motif = `
+          <circle cx="150" cy="215" r="75" fill="none" stroke="${t.c1}" stroke-width="1.5" opacity="0.35"/>
+          <line x1="150" y1="215" x2="150" y2="162" stroke="${t.c3}" stroke-width="2" opacity="0.5"/>
+          <line x1="150" y1="215" x2="192" y2="232" stroke="${t.c1}" stroke-width="2" opacity="0.55"/>
+        `;
+      }
+
+      const shortTitle = story.title.length > 7 ? story.title.slice(0, 7) + '…' : story.title;
+      return `
+        <svg viewBox="0 0 300 400" class="w-full h-full object-cover select-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${t.c2}"/>
+              <stop offset="60%" stop-color="${t.bg}"/>
+              <stop offset="100%" stop-color="#05070B"/>
+            </linearGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#bg-${uid})"/>
+          <rect width="14" height="400" fill="#000" opacity="0.4"/>
+          <rect x="26" y="24" width="248" height="352" fill="none" stroke="${t.c3}" stroke-opacity="0.2" stroke-width="1"/>
+          ${motif}
+          <text x="40" y="56" font-family="Noto Sans TC, sans-serif" font-size="11" font-weight="700" fill="${t.c1}">${story.isGL ? '雙女主 GL' : story.tag.split('・')[0]}</text>
+          <text x="40" y="138" font-family="Noto Serif TC, serif" font-size="28" font-weight="900" fill="#FFFFFF">${shortTitle}</text>
+          <line x1="40" y1="156" x2="110" y2="156" stroke="${t.c3}" stroke-width="2.2"/>
+          <text x="40" y="346" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="${t.c3}" opacity="0.9">${story.author}</text>
+        </svg>
+      `;
     }
 
-    function setTab(tab) {
-      currentTab = tab;
-      ["all", "gl", "shelf"].forEach(id => document.getElementById("tab-" + id).classList.remove("active"));
-      const map = { all: "all", "雙女主": "gl", shelf: "shelf" };
-      document.getElementById("tab-" + map[tab]).classList.add("active");
+    /* =========================================
+       導覽與畫面渲染
+    ========================================== */
+    function switchTab(tab) {
+      state.activeTab = tab;
       render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function toggleBookmark(storyId) {
+    function toggleBookmark(storyId, e) {
+      if (e) e.stopPropagation();
       const user = getCurrentUser();
       const data = getUserData(user);
       const idx = data.bookmarks.indexOf(storyId);
-      if (idx >= 0) data.bookmarks.splice(idx, 1);
-      else data.bookmarks.push(storyId);
-      setUserData(data, user);
+      const story = getAllStories().find(s => s.id === storyId);
+      if (idx === -1) {
+        data.bookmarks.unshift(storyId);
+        showToast(`已收藏《${story.title}》`, '🔖');
+      } else {
+        data.bookmarks.splice(idx, 1);
+        showToast(`已取消收藏《${story.title}》`, '🗑️');
+      }
+      saveUserData(data, user);
       render();
     }
 
-    function openReader(storyId) {
+    function render() {
       const user = getCurrentUser();
       const data = getUserData(user);
-      const story = allStories().find(s => s.id === storyId);
-      if (!story) return;
-      activeStoryId = storyId;
-      const savedIdx = data.history[storyId]?.chapterIndex ?? 0;
-      selectChapter(Math.min(savedIdx, story.chapters.length - 1));
-      document.getElementById("readerSection").style.display = "block";
-      document.getElementById("readerSection").scrollIntoView({ behavior: "smooth" });
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      // 更新導覽按鈕樣式
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition bg-amberGold/15 text-amberLight flex items-center gap-1.5'
+          : 'nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-1.5';
+      });
+      document.querySelectorAll('.nav-btn-m').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'nav-btn-m flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-amberGold/20 text-amberLight'
+          : 'nav-btn-m flex-1 py-1.5 rounded-lg text-xs font-bold transition text-gray-400 hover:text-white';
+      });
+
+      // 更新書架數量徽章
+      const shelfBadge = document.getElementById('shelfCountBadge');
+      if (data.bookmarks.length > 0) {
+        shelfBadge.textContent = data.bookmarks.length;
+        shelfBadge.classList.remove('hidden');
+      } else {
+        shelfBadge.classList.add('hidden');
+      }
+
+      // 更新右側帳號區
+      const authArea = document.getElementById('authArea');
+      if (user === 'guest') {
+        authArea.innerHTML = `
+          <button onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl bg-amberGold hover:bg-amberLight text-ink text-xs sm:text-sm font-extrabold shadow-amber-glow transition">登入 / 註冊</button>
+        `;
+        document.getElementById('accountStatusText').textContent = '目前身分：訪客模式（guest）';
+      } else {
+        authArea.innerHTML = `
+          <span class="hidden sm:inline text-xs font-bold text-amberLight bg-amberGold/10 border border-amberGold/25 px-2.5 py-1.5 rounded-lg">👤 ${user}</span>
+          <button onclick="openAuthModal()" class="px-2.5 py-2 rounded-xl bg-elevated hover:bg-white/15 border border-white/10 text-xs font-bold text-white transition">切換</button>
+          <button onclick="logout()" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-xs font-bold text-gray-300 transition">登出</button>
+        `;
+        document.getElementById('accountStatusText').textContent = `目前帳號：${user}（書架 ${data.bookmarks.length} 本・紀錄 ${Object.keys(data.history).length} 本）`;
+      }
+
+      // 篩選書籍列表
+      let list = getAllStories();
+      const heading = document.getElementById('pageHeading');
+      const subheading = document.getElementById('pageSubheading');
+
+      if (state.activeTab === 'all') {
+        heading.textContent = '全部書庫';
+        subheading.textContent = '精選 3 部原創雙女主（GL）故事與 4 部治癒／科幻／日常短篇，點擊即可沉浸閱讀';
+      } else if (state.activeTab === 'gl') {
+        list = list.filter(s => s.isGL || (s.tag && s.tag.includes('雙女主')));
+        heading.textContent = '雙女主專區';
+        subheading.textContent = '收錄所有標籤含「雙女主」的原創細膩故事';
+      } else if (state.activeTab === 'shelf') {
+        list = list.filter(s => data.bookmarks.includes(s.id));
+        heading.textContent = '我的書架';
+        subheading.textContent = `僅顯示「${user === 'guest' ? '訪客模式' : user}」收藏的小說`;
+      } else if (state.activeTab === 'history') {
+        list = Object.entries(data.history)
+          .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0))
+          .map(([id]) => getAllStories().find(s => s.id === id))
+          .filter(Boolean);
+        heading.textContent = '閱讀紀錄';
+        subheading.textContent = `依最近閱讀時間排序（僅顯示「${user === 'guest' ? '訪客模式' : user}」的紀錄）`;
+      }
+
+      if (q) {
+        list = list.filter(s => `${s.title} ${s.author} ${s.tag}`.toLowerCase().includes(q));
+      }
+
+      document.getElementById('bookCountText').textContent = `共 ${list.length} 部作品`;
+
+      const grid = document.getElementById('bookGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(s => {
+        const isSaved = data.bookmarks.includes(s.id);
+        const hist = data.history[s.id];
+        const statusLabel = hist ? `已讀至第 ${hist.chapterIndex + 1} 章` : `共 ${s.chapters.length} 章`;
+        return `
+          <article onclick="openReader('${s.id}')" class="group cursor-pointer rounded-2xl bg-panel border border-white/10 hover:border-amberGold/50 p-4 flex flex-col gap-3.5 transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/50">
+            <div class="relative aspect-[3/4] rounded-xl overflow-hidden book-shadow bg-ink">
+              <div class="w-full h-full group-hover:scale-[1.03] transition-transform duration-300">${buildCoverSVG(s)}</div>
+              <button onclick="toggleBookmark('${s.id}', event)" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm hover:bg-black/85 flex items-center justify-center transition ${isSaved ? 'text-amberLight' : 'text-white/80 hover:text-white'}" title="${isSaved ? '取消收藏' : '加入書架'}">
+                <svg class="w-4 h-4 ${isSaved ? 'fill-current' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
+            <div class="flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold mb-1">
+                  <span class="px-2 py-0.5 rounded-full bg-amberGold/15 text-amberLight">${s.tag.split('・')[0]}</span>
+                  <span class="text-gray-400">${statusLabel}</span>
+                </div>
+                <h3 class="text-base font-black text-white font-serif group-hover:text-amberLight transition truncate">${s.title}</h3>
+                <p class="text-xs text-gray-400 mt-0.5 truncate">${s.author}</p>
+                <p class="text-xs text-gray-400/85 mt-2 line-clamp-2 font-serif leading-relaxed">${s.synopsis || ''}</p>
+              </div>
+              <div class="pt-2.5 border-t border-white/5 flex items-center justify-between text-xs font-bold">
+                <span class="text-amberGold">${hist ? '繼續閱讀 →' : '開始閱讀 →'}</span>
+                <span class="text-[11px] text-gray-500">${s.custom ? '自訂匯入' : ''}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
-    function selectChapter(idx) {
+    /* =========================================
+       沉浸式閱讀器
+    ========================================== */
+    function openReader(storyId, chapIdx = null) {
+      const story = getAllStories().find(s => s.id === storyId);
+      if (!story) return;
+
       const user = getCurrentUser();
       const data = getUserData(user);
-      const story = allStories().find(s => s.id === activeStoryId);
-      if (!story) return;
-      activeChapterIdx = idx;
-      data.history[story.id] = { chapterIndex: idx, updatedAt: new Date().toISOString() };
-      setUserData(data, user);
+      const targetIdx = chapIdx !== null ? chapIdx : (data.history[storyId]?.chapterIndex ?? 0);
+      const safeIdx = Math.max(0, Math.min(targetIdx, story.chapters.length - 1));
 
-      const sel = document.getElementById("chapterSelect");
-      sel.innerHTML = story.chapters.map((c, i) => `<option value="${i}" ${i === idx ? "selected" : ""}>${c.title}</option>`).join("");
-      document.getElementById("readerTitle").textContent = `${story.title} — `;
-      document.getElementById("readerProgressText").textContent = `目前帳號「${user}」進度：第 ${idx + 1} / ${story.chapters.length} 章`;
-      document.getElementById("chapterBody").textContent = story.chapters[idx].body;
+      state.currentStoryId = storyId;
+      state.currentChapterIdx = safeIdx;
+
+      data.history[storyId] = { chapterIndex: safeIdx, updatedAt: Date.now() };
+      saveUserData(data, user);
+
+      const ch = story.chapters[safeIdx];
+      document.getElementById('readerBookTitle').textContent = story.title;
+      document.getElementById('readerMeta').textContent = `${user === 'guest' ? '訪客' : user}｜已讀至第 ${safeIdx + 1} / ${story.chapters.length} 章`;
+      document.getElementById('readerChapLabel').textContent = `${story.title} · CHAPTER ${safeIdx + 1}`;
+      document.getElementById('readerChapTitle').textContent = ch.title;
+
+      const paragraphs = ch.content.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      document.getElementById('readerProse').innerHTML = paragraphs.map(p => `<p>${escapeHTML(p)}</p>`).join('');
+
+      document.getElementById('prevChapBtn').disabled = safeIdx <= 0;
+      document.getElementById('nextChapBtn').disabled = safeIdx >= story.chapters.length - 1;
+      document.getElementById('chapCounter').textContent = `第 ${safeIdx + 1} / ${story.chapters.length} 章`;
+
+      document.getElementById('tocList').innerHTML = story.chapters.map((c, idx) => `
+        <button onclick="openReader('${story.id}', ${idx}); toggleToc();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-serif transition ${idx === safeIdx ? 'bg-amberGold text-ink font-bold' : 'text-gray-300 hover:bg-white/10'}">${c.title}</button>
+      `).join('');
+
+      applyReaderPrefs();
+      document.getElementById('readerModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('readerViewport').scrollTop = 0;
+      updateScrollBar();
       render();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function closeReader() {
-      document.getElementById("readerSection").style.display = "none";
-    }
-    function setTheme(theme) {
-      document.getElementById("readerSection").setAttribute("data-theme", theme);
-    }
-    function changeFont(delta) {
-      fontSizeRem = Math.max(0.9, Math.min(1.5, Number((fontSizeRem + delta).toFixed(2))));
-      document.getElementById("chapterBody").style.fontSize = fontSizeRem + "rem";
+      document.getElementById('readerModal').classList.add('hidden');
+      document.getElementById('tocDrawer').classList.add('hidden');
+      document.body.style.overflow = '';
     }
 
-    function openImportModal() { document.getElementById("importModal").classList.add("open"); }
-    function closeImportModal() { document.getElementById("importModal").classList.remove("open"); }
-    function saveImportedStory() {
-      const title = document.getElementById("impTitle").value.trim();
-      const author = document.getElementById("impAuthor").value.trim() || "自訂匯入";
-      const tag = document.getElementById("impTag").value.trim() || "自訂";
-      const content = document.getElementById("impContent").value.trim();
+    function stepChapter(delta) {
+      if (!state.currentStoryId) return;
+      openReader(state.currentStoryId, state.currentChapterIdx + delta);
+    }
+
+    function toggleToc() {
+      document.getElementById('tocDrawer').classList.toggle('hidden');
+    }
+
+    function setReaderTheme(theme) {
+      state.prefs.theme = theme;
+      savePrefs();
+      applyReaderPrefs();
+    }
+    function changeFontSize(delta) {
+      state.prefs.fontSize = Math.max(14, Math.min(28, state.prefs.fontSize + delta));
+      savePrefs();
+      applyReaderPrefs();
+    }
+    function setLineHeight(lh) {
+      state.prefs.lineHeight = lh;
+      savePrefs();
+      applyReaderPrefs();
+    }
+    function applyReaderPrefs() {
+      const modal = document.getElementById('readerModal');
+      modal.classList.remove('reader-theme-dark', 'reader-theme-sepia', 'reader-theme-light');
+      modal.classList.add(`reader-theme-${state.prefs.theme}`);
+      const prose = document.getElementById('readerProse');
+      prose.style.fontSize = `${state.prefs.fontSize}px`;
+      prose.style.lineHeight = state.prefs.lineHeight;
+      document.getElementById('fontSizeText').textContent = `${state.prefs.fontSize}px`;
+      document.querySelectorAll('.lh-btn').forEach(btn => {
+        const active = parseFloat(btn.dataset.lh) === state.prefs.lineHeight;
+        btn.className = active
+          ? 'lh-btn px-2.5 py-1 rounded-lg font-bold bg-amberGold text-ink transition'
+          : 'lh-btn px-2.5 py-1 rounded-lg font-bold bg-black/10 opacity-75 hover:opacity-100 transition';
+      });
+    }
+    function updateScrollBar() {
+      const el = document.getElementById('readerViewport');
+      const max = Math.max(1, el.scrollHeight - el.clientHeight);
+      const pct = el.scrollHeight <= el.clientHeight ? 100 : Math.min(100, Math.round((el.scrollTop / max) * 100));
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('scrollPct').textContent = `${pct}%`;
+    }
+
+    /* =========================================
+       發布 / 匯入章節（獨立於目前帳號）
+    ========================================== */
+    function openImportModal() {
+      document.getElementById('importModal').classList.remove('hidden');
+    }
+    function closeImportModal() {
+      document.getElementById('importModal').classList.add('hidden');
+    }
+    function handleImportSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('impTitle').value.trim();
+      const author = document.getElementById('impAuthor').value.trim() || getCurrentUser();
+      const tag = document.getElementById('impTag').value.trim() || '原創';
+      const chapTitle = document.getElementById('impChapterTitle').value.trim() || '第一章';
+      const synopsis = document.getElementById('impSynopsis').value.trim() || '使用者自行匯入的原創作品。';
+      const content = document.getElementById('impContent').value.trim();
       if (!title || !content) return;
+
       const user = getCurrentUser();
       const data = getUserData(user);
-      data.customStories.unshift({
-        id: "custom-" + Date.now(),
+      const newStory = {
+        id: `custom-${Date.now()}`,
         title,
         author,
         tag,
-        chapters: [{ title: "第一章", body: content }]
-      });
-      setUserData(data, user);
-      document.getElementById("impTitle").value = "";
-      document.getElementById("impContent").value = "";
+        isGL: tag.includes('雙女主') || tag.toLowerCase().includes('gl'),
+        custom: true,
+        theme: { c1: '#F59E0B', c2: '#1F1B10', c3: '#FDE68A', bg: '#0D0B07', art: 'flower' },
+        synopsis,
+        chapters: [{ title: chapTitle, content }]
+      };
+
+      data.customStories.unshift(newStory);
+      data.bookmarks.unshift(newStory.id);
+      saveUserData(data, user);
+
+      e.target.reset();
+      document.getElementById('impTag').value = '雙女主・現代都市';
+      document.getElementById('impChapterTitle').value = '第一章';
       closeImportModal();
+      showToast(`已發布《${title}》至目前帳號書庫`, '🎉');
       render();
+      openReader(newStory.id, 0);
     }
 
-    function renderAuth() {
-      const user = getCurrentUser();
-      const area = document.getElementById("authArea");
+    document.getElementById('readerViewport').addEventListener('scroll', updateScrollBar);
+    document.getElementById('authModal').addEventListener('click', e => { if (e.target.id === 'authModal') closeAuthModal(); });
+    document.getElementById('importModal').addEventListener('click', e => { if (e.target.id === 'importModal') closeImportModal(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('readerModal').classList.contains('hidden')) closeReader();
+        else if (!document.getElementById('authModal').classList.contains('hidden')) closeAuthModal();
+        else if (!document.getElementById('importModal').classList.contains('hidden')) closeImportModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
