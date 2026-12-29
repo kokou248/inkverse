@@ -9,113 +9,300 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0B0D14;
-      --panel: #131722;
-      --panel-2: #1A2030;
-      --text: #F3F4F6;
-      --muted: #9CA3AF;
-      --accent: #F59E0B;
-      --accent-2: #FBBF24;
-      --danger: #EF4444;
-      --border: rgba(255,255,255,0.12);
-      --reader-bg: #0B0D14;
-      --reader-text: #E5E7EB;
+      --bg: #0B0D14; --panel: #131722; --panel-2: #1A2030;
+      --text: #F3F4F6; --muted: #9CA3AF; --accent: #F59E0B;
+      --accent-2: #FBBF24; --border: rgba(255,255,255,0.12);
+      --reader-bg: #0B0D14; --reader-text: #E5E7EB;
     }
     [data-theme="paper"] { --reader-bg: #F4ECD8; --reader-text: #2B241B; }
     [data-theme="day"] { --reader-bg: #FFFFFF; --reader-text: #1F2937; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
-    header {
-      position: sticky; top: 0; z-index: 30;
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 10px;
-      align-items: center;
-      padding: 10px 14px;
-      background: rgba(11,13,20,0.95);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-    .brand {
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--accent);
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .nav-center {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-      align-items: center;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 0;
-    }
+    body { margin: 0; font-family: "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; overflow-x: hidden; }
+    header { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; background: rgba(11,13,20,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .brand { font-weight: 700; font-size: 1.05rem; color: var(--accent); cursor: pointer; white-space: nowrap; }
+    .nav-center { display: flex; gap: 6px; justify-content: center; overflow-x: auto; scrollbar-width: none; }
     .nav-center::-webkit-scrollbar { display: none; }
-    .nav-center button {
-      white-space: nowrap;
-      padding: 7px 12px;
-      font-size: 0.92rem;
-    }
-    .nav-right {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      white-space: nowrap;
-    }
-    button, input, textarea, select {
-      font: inherit;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 9px 12px;
-      min-height: 38px;
-    }
-    button { cursor: pointer; transition: opacity 0.15s, border-color 0.15s; }
+    .nav-center button, .nav-right button { white-space: nowrap; padding: 7px 11px; font-size: 0.88rem; }
+    .nav-right { display: flex; align-items: center; gap: 6px; }
+    button, input, textarea, select { font: inherit; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 9px 12px; min-height: 38px; }
+    button { cursor: pointer; transition: opacity 0.15s; }
     button:hover { opacity: 0.92; }
     button.primary { background: var(--accent); color: #111827; border: none; font-weight: 700; }
     button.danger { background: rgba(239,68,68,0.16); color: #FCA5A5; border-color: rgba(239,68,68,0.4); }
     button.active { outline: 2px solid var(--accent); color: var(--accent-2); }
-
     main { max-width: 1120px; margin: 0 auto; padding: 16px 14px 72px; }
-    .toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .search-row { display: flex; gap: 8px; align-items: center; }
+    .toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .search-row { display: flex; gap: 8px; }
     .search-row input { flex: 1; min-width: 0; }
-    .category-chips {
-      display: none;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 6px 0;
-    }
+    .category-chips { display: none; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
     .category-chips.open { display: flex; }
-    .chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      background: var(--panel);
-      border: 1px solid var(--border);
-    }
+    .chip { padding: 6px 12px; border-radius: 999px; font-size: 0.86rem; background: var(--panel); border: 1px solid var(--border); }
     .chip.active { background: rgba(245,158,11,0.18); border-color: var(--accent); color: var(--accent-2); font-weight: 700; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 14px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
     @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .cover { height: 126px; font-size: 0.98rem; }
+      .card-body { padding: 10px 12px 12px; }
+      .card-body h3 { font-size: 0.95rem; }
+    }
+    @media (max-width: 390px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; }
+    .cover { width: 100%; height: 156px; object-fit: cover; background: linear-gradient(135deg, #1E293B, #312E81); display: flex; align-items: center; justify-content: center; color: var(--accent-2); font-family: "Noto Serif TC", serif; font-size: 1.1rem; font-weight: 700; padding: 12px; text-align: center; }
+    .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .tag { display: inline-block; font-size: 0.74rem; color: var(--accent-2); background: rgba(245,158,11,0.12); padding: 2px 8px; border-radius: 999px; }
+    .dev-badge { display: inline-block; font-size: 0.72rem; color: #111827; background: var(--accent-2); padding: 1px 7px; border-radius: 999px; font-weight: 700; margin-left: 6px; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .detail-box, .reader, .panel-box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-top: 10px; }
+    .detail-grid { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 680px) { .detail-grid { grid-template-columns: 1fr; } }
+    .detail-cover { width: 100%; height: 260px; border-radius: 12px; object-fit: cover; background: linear-gradient(135deg, #1E293B, #312E81); display: flex; align-items: center; justify-content: center; font-family: "Noto Serif TC", serif; font-size: 1.25rem; color: var(--accent-2); padding: 14px; text-align: center; }
+    .reader { background: var(--reader-bg); color: var(--reader-text); }
+    .reader-bar { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .reader-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .chapter-body { font-family: "Noto Serif TC", serif; font-size: 1.08rem; line-height: 1.95; white-space: pre-line; word-break: break-word; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; z-index: 60; }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 18px 18px 0 0; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 640px) { .modal { border-radius: 14px; } }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { width: 100%; padding-right: 54px; }
+    .pass-toggle { position: absolute; right: 6px; padding: 4px 8px; font-size: 0.85rem; background: transparent; border: none; color: var(--muted); min-height: auto; }
+    .dropdown { position: relative; }
+    .dropdown-menu { position: fixed; right: 12px; top: 58px; min-width: 210px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 55; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-menu button { width: 100%; text-align: left; background: transparent; border: none; padding: 10px 12px; }
+    .dropdown-menu button:hover { background: var(--panel-2); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 2px 0; }
+    .history-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--accent); color: var(--text); padding: 10px 18px; border-radius: 999px; font-size: 0.88rem; display: none; z-index: 90; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="setNav('recommend')">墨境 InkVerse</div>
+    <nav class="nav-center">
+      <button id="nav-recommend" class="active" onclick="setNav('recommend')">推薦</button>
+      <button id="nav-category" onclick="setNav('category')">分類</button>
+      <button id="nav-shelf" onclick="setNav('shelf')">書架</button>
+    </nav>
+    <div class="nav-right" id="authArea"></div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div class="search-row"><input id="searchInput" type="search" placeholder="搜尋書名、主角或分類..." oninput="render()" /></div>
+      <div class="category-chips" id="categoryChips"></div>
+      <span class="muted" id="sessionHint">連線雲端中...</span>
+    </div>
+    <section id="listView"><div class="grid" id="bookGrid"></div></section>
+    <section id="detailView" style="display:none;"></section>
+    <section class="reader" id="readerView" style="display:none;">
+      <div class="reader-bar">
+        <div><strong id="readerTitle"></strong><div class="muted" id="readerProgressText"></div></div>
+        <div class="reader-controls">
+          <select id="chapterSelect" onchange="selectChapter(Number(this.value))"></select>
+          <button onclick="setTheme('dark')">夜間</button>
+          <button onclick="setTheme('paper')">護眼</button>
+          <button onclick="setTheme('day')">日間</button>
+          <button onclick="changeFont(-0.08)">A-</button>
+          <button onclick="changeFont(0.08)">A+</button>
+          <button onclick="backToDetail()">返回詳情</button>
+        </div>
+      </div>
+      <div class="chapter-body" id="chapterBody"></div>
+    </section>
+    <section id="historyView" class="panel-box" style="display:none;"></section>
+  </main>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3 style="margin:0;">雲端帳號登入 / 註冊</h3>
+      <input id="authEmail" type="email" placeholder="電子郵件" />
+      <div class="pass-wrap">
+        <input id="authPass" type="password" placeholder="密碼（至少 6 碼）" />
+        <button class="pass-toggle" type="button" onclick="togglePass()" id="passToggleBtn">顯示</button>
+      </div>
+      <div class="muted" id="authMsg"></div>
+      <div class="row">
+        <button onclick="closeAuthModal()">取消</button>
+        <button onclick="submitAuth(false)">登入</button>
+        <button class="primary" onclick="submitAuth(true)">建立新帳號</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bookMetaModal">
+    <div class="modal">
+      <h3 id="bookMetaHeading" style="margin:0;">步驟 1：建立書籍資訊</h3>
+      <input id="metaTitle" type="text" placeholder="書名（必填）" />
+      <input id="metaProtagonists" type="text" placeholder="主角名稱（例：林書予 × 沈知夏）" />
+      <select id="metaCategory">
+        <option value="雙女主">雙女主</option>
+        <option value="現代都市">現代都市</option>
+        <option value="校園青春">校園青春</option>
+        <option value="奇幻治癒">奇幻治癒</option>
+        <option value="科幻懸疑">科幻懸疑</option>
+        <option value="日常溫馨">日常溫馨</option>
+      </select>
+      <label class="muted">封面圖（選填）</label>
+      <input id="metaCoverFile" type="file" accept="image/*" onchange="handleCoverUpload(event)" />
+      <img id="metaCoverPreview" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:8px;" />
+      <div>
+        <textarea id="metaIntro" rows="4" maxlength="250" placeholder="書籍簡介（250 字以內，可換行）" oninput="updateIntroCount()"></textarea>
+        <div class="muted" style="text-align:right;"><span id="introCount">0</span> / 250</div>
+      </div>
+      <div class="muted" id="metaMsg"></div>
+      <div class="row">
+        <button onclick="closeBookMetaModal()">取消</button>
+        <button class="primary" onclick="saveBookMeta()">下一步：編輯章節內文</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="chapterModal">
+    <div class="modal">
+      <h3 id="chapterModalHeading" style="margin:0;">步驟 2：章節內容</h3>
+      <select id="editChapterIdx" onchange="loadChapterIntoEditor()"></select>
+      <input id="chapTitle" type="text" placeholder="章節名稱" />
+      <textarea id="chapBody" rows="9" placeholder="輸入章節內文..."></textarea>
+      <div class="muted" id="chapMsg"></div>
+      <div class="row">
+        <button onclick="closeChapterModal()">完成並關閉</button>
+        <button class="primary" onclick="saveChapter()">儲存本章節</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSwKiK1ZesQf5b1aEzN-g61V0vh4ytJCI",
+      authDomain: "inkverse-5b611.firebaseapp.com",
+      projectId: "inkverse-5b611",
+      storageBucket: "inkverse-5b611.firebasestorage.app",
+      messagingSenderId: "291548588069",
+      appId: "1:291548588069:web:ae447390cf314551ec77cc"
+    };
+    const DEV_UID = "niKx3ZFHwIeSm5SLZpnjmuW4xKo1";
+    const CATEGORIES = ["全部", "雙女主", "現代都市", "校園青春", "奇幻治癒", "科幻懸疑", "日常溫馨"];
+    const BASE_STORIES = [
+      { id: "gl-flowers", title: "週三晚上的匿名花束", author: "墨境原創", authorUid: DEV_UID, protagonists: "林書予 × 沈知夏", category: "雙女主", intro: "連續四個週三，建築設計師林書予都在公司一樓寄物櫃收到一束沒有署名的洋桔梗。\n當她提前下班守株待兔，卻撞見了穿著亞麻圍裙、耳根泛紅的花店老闆沈知夏。", cover: "", chapters: [{ title: "第一章：寄物櫃裡的洋桔梗", body: "林書予連續四個週三，都在公司一樓的寄物櫃裡找到一束洋桔梗。\n\n第四個週三，她刻意提前半小時下班，撞見了穿著亞麻圍裙的花店老闆沈知夏。「下次別放寄物櫃了，直接約我吃晚餐吧。」" }] },
+      { id: "gl-library", title: "圖書館的第七排", author: "墨境原創", authorUid: DEV_UID, protagonists: "許安晴 × 周語桐", category: "雙女主", intro: "大家都說學生會長周語桐冷得像冬天的玻璃窗。\n只有轉學生許安晴知道，她聽音樂時左腳尖會輕輕點地。", cover: "", chapters: [{ title: "第一章：無糖拿鐵與負號", body: "模擬考前一晚，圖書館裡只剩她們兩個人。周語桐側過頭看著安晴：「看你填哪裡。」" }] },
+      { id: "gl-radio", title: "失眠者的午夜廣播", author: "墨境原創", authorUid: DEV_UID, protagonists: "陳若昀 × 紀星遙", category: "雙女主", intro: "凌晨兩點零七分，只有失眠的人能收到神秘電台。\n主持人「遙」朗讀著別人丟棄的日記。", cover: "", chapters: [{ title: "第一章：凌晨兩點零七分", body: "紀星遙放下麥克風：「其實，我也一直在等你來敲門。從今天起，換你說故事給我聽，好不好？」" }] },
+      { id: "time-shop", title: "時光修補店", author: "墨境原創", authorUid: DEV_UID, protagonists: "修補師", category: "奇幻治癒", intro: "巷尾的修補店不修家電，只修走丟的時間。", cover: "", chapters: [{ title: "第一章：停擺的懷錶", body: "巷尾的修補店不修家電，只修走丟的時間。" }] },
+      { id: "orbit-signal", title: "低軌道信號", author: "墨境原創", authorUid: DEV_UID, protagonists: "觀測員", category: "科幻懸疑", intro: "氣象站收到了來自十年前退役衛星的重複脈衝。", cover: "", chapters: [{ title: "第一章：雜訊裡的座標", body: "氣象站收到了來自十年前退役衛星的重複脈衝。" }] },
+      { id: "rain-cvs", title: "雨夜便利商店", author: "墨境原創", authorUid: DEV_UID, protagonists: "夜班店員", category: "日常溫馨", intro: "凌晨三點的便利商店總會遇見迷路的人。", cover: "", chapters: [{ title: "第一章：關東煮的熱氣", body: "凌晨三點的便利商店總會遇見迷路的人。" }] },
+      { id: "cat-sea", title: "貓與海風的雜貨鋪", author: "墨境原創", authorUid: DEV_UID, protagonists: "橘貓店長", category: "日常溫馨", intro: "漁港邊的雜貨鋪賣鹽漬檸檬與明信片。", cover: "", chapters: [{ title: "第一章：橘貓店長", body: "漁港邊的雜貨鋪賣鹽漬檸檬與明信片。" }] }
+    ];
+
+    let auth = null, db = null, cloudReady = false, currentUser = null;
+    let userData = { bookmarks: [], history: {} }, publicStories = [];
+    let currentNav = "recommend", selectedCategory = "全部", activeStoryId = null;
+    let fontSizeRem = 1.08, editingBookId = null, uploadedCoverDataUrl = "", lastManageMode = "mine";
+
+    function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2600); }
+    function isDevUser() { return Boolean(currentUser && currentUser.uid === DEV_UID); }
+    function canManageStory(s) { return Boolean(currentUser && s && (isDevUser() || s.authorUid === currentUser.uid)); }
+    function allStories() { const m = new Map(); BASE_STORIES.forEach(s => m.set(s.id, s)); publicStories.forEach(s => s.deleted ? m.delete(s.id) : m.set(s.id, s)); return Array.from(m.values()); }
+    function findStory(id) { return allStories().find(s => s.id === id); }
+    function closeAccountMenu() { const m = document.getElementById("accountDropdown"); if (m) m.classList.remove("open"); }
+    document.addEventListener("click", (e) => { if (!e.target.closest(".dropdown")) closeAccountMenu(); });
+
+    window.openAuthModal = () => { closeAccountMenu(); document.getElementById("authMsg").textContent = cloudReady ? "" : "雲端元件尚未就緒，請重新整理。"; document.getElementById("authModal").classList.add("open"); };
+    window.closeAuthModal = () => document.getElementById("authModal").classList.remove("open");
+    window.togglePass = () => { const inp = document.getElementById("authPass"), btn = document.getElementById("passToggleBtn"); const p = inp.type === "password"; inp.type = p ? "text" : "password"; btn.textContent = p ? "隱藏" : "顯示"; };
+    window.submitAuth = async (isRegister) => {
+      if (!cloudReady) { showToast("Firebase 尚未初始化完成"); return; }
+      const email = document.getElementById("authEmail").value.trim(), pass = document.getElementById("authPass").value, msg = document.getElementById("authMsg");
+      if (!email || pass.length < 6) { msg.textContent = "請輸入有效信箱與至少 6 碼密碼。"; return; }
+      try { if (isRegister) await auth.createUserWithEmailAndPassword(email, pass); else await auth.signInWithEmailAndPassword(email, pass); closeAuthModal(); showToast("登入成功！"); }
+      catch (e) { msg.textContent = "驗證失敗：" + e.message; }
+    };
+    window.logout = async () => { closeAccountMenu(); if (auth) await auth.signOut(); activeStoryId = null; showOnly("listView"); showToast("已登出"); };
+    window.toggleAccountMenu = () => { const m = document.getElementById("accountDropdown"); if (m) m.classList.toggle("open"); };
+    function showOnly(id) { ["listView", "detailView", "readerView", "historyView"].forEach(v => document.getElementById(v).style.display = v === id ? "block" : "none"); }
+    window.setNav = (nav) => { currentNav = nav; ["recommend", "category", "shelf"].forEach(id => document.getElementById("nav-" + id).classList.toggle("active", id === nav)); document.getElementById("categoryChips").classList.toggle("open", nav === "category"); if (nav !== "category") selectedCategory = "全部"; showOnly("listView"); renderChips(); render(); };
+    window.selectCategoryChip = (cat) => { selectedCategory = cat; renderChips(); render(); };
+    function renderChips() { document.getElementById("categoryChips").innerHTML = CATEGORIES.map(cat => `<button class="chip ${selectedCategory === cat ? "active" : ""}" onclick="selectCategoryChip('${cat}')">${cat}</button>`).join(""); }
+    function requireLogin(label) { if (!currentUser) { showToast(`請先登入帳號才能${label}`); openAuthModal(); return false; } return true; }
+    async function saveUserDataToCloud() { if (!currentUser || !db) return; await db.collection("users").doc(currentUser.uid).set(userData); }
+    async function saveStoryToCloud(story) { story.updatedAt = new Date().toISOString(); await db.collection("public_stories").doc(story.id).set(story); const i = publicStories.findIndex(s => s.id === story.id); if (i >= 0) publicStories[i] = story; else publicStories.unshift(story); }
+
+    window.openDetail = (id) => {
+      const s = findStory(id); if (!s) return; activeStoryId = id;
+      const saved = userData.bookmarks.includes(id), hist = userData.history[id];
+      const coverHtml = s.cover ? `<img class="detail-cover" src="${s.cover}" alt="${s.title}" />` : `<div class="detail-cover">${s.title}</div>`;
+      const adminBtns = canManageStory(s) ? `<button onclick="openCreateBook('${s.id}')">編輯資訊</button><button onclick="openChapterEditor('${s.id}')">管理章節</button><button class="danger" onclick="deleteBook('${s.id}', true)">刪除</button>` : "";
+      document.getElementById("detailView").innerHTML = `<div class="detail-box"><div class="detail-grid">${coverHtml}<div style="display:flex;flex-direction:column;gap:10px;"><div><span class="tag">${s.category || "未分類"}</span></div><h2 style="margin:0;">${s.title}</h2><div class="muted">作者：${s.author}｜主角：${s.protagonists || "未填寫"}</div><p style="white-space:pre-line;">${s.intro || "尚無簡介。"}</p><div class="row" style="justify-content:flex-start;"><button class="primary" onclick="startReading('${s.id}')">${hist ? "繼續閱讀（第 " + (hist.chapterIndex + 1) + " 章）" : "開始閱讀"}</button><button onclick="toggleBookmark('${s.id}')">${saved ? "已收藏於書架" : "加入書架"}</button>${adminBtns}<button onclick="showList()">返回列表</button></div></div></div></div>`;
+      showOnly("detailView");
+    };
+    window.showList = () => showOnly("listView");
+    window.backToDetail = () => activeStoryId ? openDetail(activeStoryId) : showOnly("listView");
+    window.toggleBookmark = async (id) => { if (!requireLogin("收藏書籍")) return; const i = userData.bookmarks.indexOf(id); if (i >= 0) userData.bookmarks.splice(i, 1); else userData.bookmarks.push(id); await saveUserDataToCloud(); showToast(i >= 0 ? "已移除收藏" : "已加入書架"); if (document.getElementById("detailView").style.display === "block") openDetail(id); render(); };
+    window.startReading = (id) => { if (!requireLogin("閱讀內文")) return; const s = findStory(id); if (!s || !s.chapters?.length) { showToast("尚無章節內文"); return; } activeStoryId = id; selectChapter(Math.min(userData.history[id]?.chapterIndex ?? 0, s.chapters.length - 1)); showOnly("readerView"); };
+    window.selectChapter = async (idx) => { const s = findStory(activeStoryId); if (!s) return; userData.history[s.id] = { chapterIndex: idx, updatedAt: new Date().toISOString() }; document.getElementById("chapterSelect").innerHTML = s.chapters.map((c, i) => `<option value="${i}" ${i === idx ? "selected" : ""}>${c.title}</option>`).join(""); document.getElementById("readerTitle").textContent = `${s.title} — `; document.getElementById("readerProgressText").textContent = `第 ${idx + 1} / ${s.chapters.length} 章`; document.getElementById("chapterBody").textContent = s.chapters[idx].body; await saveUserDataToCloud(); };
+    window.setTheme = (t) => document.getElementById("readerView").setAttribute("data-theme", t);
+    window.changeFont = (d) => { fontSizeRem = Math.max(0.9, Math.min(1.5, Number((fontSizeRem + d).toFixed(2)))); document.getElementById("chapterBody").style.fontSize = fontSizeRem + "rem"; };
+    window.updateIntroCount = () => { document.getElementById("introCount").textContent = document.getElementById("metaIntro").value.length; };
+    window.handleCoverUpload = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), sc = Math.min(1, 480 / img.width); c.width = img.width * sc; c.height = img.height * sc; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); uploadedCoverDataUrl = c.toDataURL("image/jpeg", 0.72); const pre = document.getElementById("metaCoverPreview"); pre.src = uploadedCoverDataUrl; pre.style.display = "block"; }; img.src = ev.target.result; }; r.readAsDataURL(f); };
+    window.openCreateBook = (bookId = null) => { closeAccountMenu(); if (!requireLogin("發布或編輯書籍")) return; editingBookId = bookId; const b = bookId ? findStory(bookId) : null; document.getElementById("metaTitle").value = b?.title || ""; document.getElementById("metaProtagonists").value = b?.protagonists || ""; document.getElementById("metaCategory").value = b?.category || "雙女主"; document.getElementById("metaIntro").value = b?.intro || ""; uploadedCoverDataUrl = b?.cover || ""; updateIntroCount(); const pre = document.getElementById("metaCoverPreview"); if (uploadedCoverDataUrl) { pre.src = uploadedCoverDataUrl; pre.style.display = "block"; } else pre.style.display = "none"; document.getElementById("bookMetaModal").classList.add("open"); };
+    window.closeBookMetaModal = () => document.getElementById("bookMetaModal").classList.remove("open");
+    window.saveBookMeta = async () => { const title = document.getElementById("metaTitle").value.trim(); if (!title) { document.getElementById("metaMsg").textContent = "請填寫書名。"; return; } const storyObj = editingBookId ? { ...findStory(editingBookId), title, protagonists: document.getElementById("metaProtagonists").value.trim(), category: document.getElementById("metaCategory").value, intro: document.getElementById("metaIntro").value.trim(), cover: uploadedCoverDataUrl } : { id: "story-" + Date.now(), title, author: currentUser.email.split("@")[0], authorUid: currentUser.uid, protagonists: document.getElementById("metaProtagonists").value.trim(), category: document.getElementById("metaCategory").value, intro: document.getElementById("metaIntro").value.trim(), cover: uploadedCoverDataUrl, chapters: [] }; editingBookId = storyObj.id; await saveStoryToCloud(storyObj); closeBookMetaModal(); openChapterEditor(editingBookId); render(); };
+    window.openChapterEditor = (bookId) => { const b = findStory(bookId); if (!b || !canManageStory(b)) return; editingBookId = bookId; const sel = document.getElementById("editChapterIdx"); sel.innerHTML = (b.chapters || []).map((c, i) => `<option value="${i}">編輯第 ${i + 1} 章：${c.title}</option>`).concat(`<option value="-1">＋ 新增第 ${(b.chapters || []).length + 1} 章</option>`).join(""); sel.value = (b.chapters || []).length ? "0" : "-1"; loadChapterIntoEditor(); document.getElementById("chapterModal").classList.add("open"); };
+    window.closeChapterModal = () => document.getElementById("chapterModal").classList.remove("open");
+    window.loadChapterIntoEditor = () => { const b = findStory(editingBookId), idx = Number(document.getElementById("editChapterIdx").value); if (idx >= 0 && b.chapters[idx]) { document.getElementById("chapTitle").value = b.chapters[idx].title; document.getElementById("chapBody").value = b.chapters[idx].body; } else { document.getElementById("chapTitle").value = `第 ${(b.chapters || []).length + 1} 章`; document.getElementById("chapBody").value = ""; } };
+    window.saveChapter = async () => { const b = findStory(editingBookId), idx = Number(document.getElementById("editChapterIdx").value), chapters = [...(b.chapters || [])]; const body = document.getElementById("chapBody").value.trim(); if (!body) return; const item = { title: document.getElementById("chapTitle").value.trim() || `第 ${chapters.length + 1} 章`, body }; if (idx >= 0) chapters[idx] = item; else chapters.push(item); await saveStoryToCloud({ ...b, chapters }); showToast("章節已同步！"); openChapterEditor(editingBookId); render(); };
+    window.openHistoryView = (mode = "mine") => { closeAccountMenu(); if (!requireLogin("查看上傳管理")) return; lastManageMode = mode; const list = mode === "all" && isDevUser() ? allStories() : allStories().filter(s => s.authorUid === currentUser.uid && !BASE_STORIES.some(b => b.id === s.id)); document.getElementById("historyView").innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:14px;"><h3 style="margin:0;">${mode === "all" ? "全站作品管理" : "我的歷史上傳"}（${list.length} 本）</h3><div class="row"><button class="primary" onclick="openCreateBook()">發布 / 匯入</button><button onclick="showList()">返回列表</button></div></div>` + (list.length ? list.map(b => `<div class="history-item" style="margin-bottom:10px;"><div><strong>${b.title}</strong><div class="muted">${b.category}・${(b.chapters || []).length} 章</div></div><div class="row"><button onclick="openCreateBook('${b.id}')">編輯資訊</button><button onclick="openChapterEditor('${b.id}')">管理章節</button><button class="danger" onclick="deleteBook('${b.id}', false)">刪除</button></div></div>`).join("") : `<p class="muted">目前沒有書籍。</p>`); showOnly("historyView"); };
+    window.deleteBook = async (id, fromDetail = false) => { const b = findStory(id); if (!b || !canManageStory(b) || !confirm(`確定刪除「${b.title}」？`)) return; if (BASE_STORIES.some(s => s.id === id)) await saveStoryToCloud({ id, deleted: true, authorUid: DEV_UID }); else { await db.collection("public_stories").doc(id).delete(); publicStories = publicStories.filter(s => s.id !== id); } userData.bookmarks = userData.bookmarks.filter(x => x !== id); delete userData.history[id]; await saveUserDataToCloud(); showToast("已刪除作品"); if (fromDetail) showOnly("listView"); else openHistoryView(lastManageMode); render(); };
+
+    function renderAuth() {
+      const area = document.getElementById("authArea");
+      if (!currentUser) { area.innerHTML = `<button class="primary" onclick="openAuthModal()">個人</button>`; return; }
+      const myCount = allStories().filter(s => s.authorUid === currentUser.uid && !BASE_STORIES.some(b => b.id === s.id)).length;
+      area.innerHTML = `<div class="dropdown"><button onclick="toggleAccountMenu()">個人 ▾</button><div class="dropdown-menu" id="accountDropdown"><div class="muted" style="padding:6px 12px;">${currentUser.email.split("@")[0]}${isDevUser() ? `<span class="dev-badge">開發者</span>` : ""}</div><button onclick="openCreateBook()">發布 / 匯入</button><button onclick="openHistoryView('mine')">歷史上傳（${myCount}）</button>${isDevUser() ? `<button onclick="openHistoryView('all')">全站作品管理（${allStories().length}）</button>` : ""}<div class="dropdown-divider"></div><button onclick="logout()">登出帳號</button></div></div>`;
+    }
+    function render() {
+      renderAuth(); renderChips();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      let list = allStories();
+      if (currentNav === "shelf") list = list.filter(s => userData.bookmarks.includes(s.id));
+      else if (currentNav === "category" && selectedCategory !== "全部") list = list.filter(s => (s.category || "").includes(selectedCategory));
+      if (q) list = list.filter(s => `${s.title} ${s.author} ${s.protagonists} ${s.category}`.toLowerCase().includes(q));
+      document.getElementById("bookGrid").innerHTML = list.length ? list.map(s => {
+        const cover = s.cover ? `<img class="cover" src="${s.cover}" alt="${s.title}" />` : `<div class="cover">${s.title}</div>`;
+        const hist = userData.history[s.id];
+        return `<article class="card" onclick="openDetail('${s.id}')">${cover}<div class="card-body"><div><span class="tag">${s.category || "未分類"}</span></div><h3 style="margin:0;font-size:1.02rem;">${s.title}</h3><div class="muted">${s.protagonists || s.author}</div><div class="muted" style="font-size:0.8rem;margin-top:auto;">${hist ? `已讀至第 ${hist.chapterIndex + 1} 章` : "點擊查看簡介"}</div></div></article>`;
+      }).join("") : `<p class="muted">目前沒有符合條件的書籍。</p>`;
+    }
+
+    renderChips(); render();
+    try {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth(); db = firebase.firestore(); cloudReady = true;
+      auth.onAuthStateChanged(async (user) => {
+        currentUser = user;
+        try {
+          const snap = await db.collection("public_stories").get();
+          publicStories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (user) {
+            const uDoc = await db.collection("users").doc(user.uid).get();
+            userData = uDoc.exists ? Object.assign({ bookmarks: [], history: {} }, uDoc.data()) : { bookmarks: [], history: {} };
+            document.getElementById("sessionHint").innerHTML = `已雲端同步：${user.email}${isDevUser() ? ` <span class="dev-badge">開發者</span>` : ""}`;
+          } else {
+            userData = { bookmarks: [], history: {} };
+            document.getElementById("sessionHint").textContent = "訪客模式：可瀏覽書名與簡介，登入後解鎖閱讀、收藏與上傳";
+          }
+        } catch (e) { document.getElementById("sessionHint").textContent = "雲端讀取失敗，請檢查 Firestore 規則"; }
+        render();
+      });
+    } catch (e) { document.getElementById("sessionHint").textContent = "Firebase 載入失敗，仍可點個人測試"; }
+  </script>
+</body>
+</html>
